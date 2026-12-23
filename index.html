@@ -1,54 +1,101 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Orbital Commons</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
 <style>
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: #07111f;
-  color: #eaf2ff;
+  color: white;
   font-family: Arial, sans-serif;
 }
+
 header {
-  padding: 25px;
+  padding: 20px;
   background: #101e31;
-  border-bottom: 1px solid #263b55;
+  border-bottom: 1px solid #29415c;
 }
+
 header h1 { color: #55c5ff; }
-main { padding: 22px; max-width: 1000px; margin: auto; }
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
 .subtitle { color: #9aafc8; }
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
-  gap: 16px;
-  margin-top: 25px;
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+  flex-wrap: wrap;
 }
-.card {
-  background: #13243a;
-  padding: 22px;
-  border: 1px solid #29415c;
+
+button {
+  background: #163957;
+  color: white;
+  border: 1px solid #55c5ff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button.active {
+  background: #087bb5;
+}
+
+.map-container {
+  width: 100%;
+  height: 480px;
   border-radius: 12px;
+  overflow: hidden;
+  background: #101e31;
 }
-.card h3 { color: #55c5ff; }
-.number { font-size: 30px; font-weight: bold; }
-.map {
-  margin-top: 25px;
-  padding: 35px 15px;
-  text-align: center;
-  background: radial-gradient(circle,#173a5c,#081321 70%);
-  border-radius: 14px;
-  min-height: 180px;
+
+#map2d, #globe3d {
+  width: 100%;
+  height: 100%;
 }
+
+#map2d { display: none; }
+
+.search {
+  margin: 15px 0;
+  padding: 12px;
+  width: 100%;
+  max-width: 400px;
+  background: #13243a;
+  border: 1px solid #55c5ff;
+  color: white;
+  border-radius: 8px;
+}
+
+.info {
+  background: #13243a;
+  padding: 18px;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
 footer {
   text-align: center;
-  padding: 30px;
+  padding: 25px;
   color: #8498b0;
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -57,51 +104,146 @@ footer {
 </header>
 
 <main>
-<h2>Orbital Monitoring Dashboard</h2>
+
+<h2>Orbital Monitoring System</h2>
 <p class="subtitle">
-A platform for responsible space exploration and orbital awareness.
+Explore Earth's orbital environment.
 </p>
 
-<div class="grid">
-<div class="card">
-<h3>Satellite Tracking</h3>
-<div class="number">LIVE*</div>
-<p>Satellite monitoring module</p>
+<input class="search" id="search"
+placeholder="Search satellite name or ID...">
+
+<div class="controls">
+<button id="btn3d" class="active"
+onclick="showMap('3d')">🌍 3D Globe</button>
+
+<button id="btn2d"
+onclick="showMap('2d')">🗺 2D Map</button>
 </div>
 
-<div class="card">
-<h3>Orbital Debris</h3>
-<div class="number">DATA</div>
-<p>Space debris monitoring module</p>
+<div class="map-container">
+<div id="globe3d"></div>
+<div id="map2d"></div>
 </div>
 
-<div class="card">
-<h3>Collision Risk</h3>
-<div class="number">ANALYSIS</div>
-<p>Orbital risk assessment module</p>
-</div>
-
-<div class="card">
-<h3>Data Analytics</h3>
-<div class="number">SYSTEM</div>
-<p>Orbital data analysis module</p>
-</div>
-</div>
-
-<div class="map">
-<h2>🌍 Earth Orbital Environment</h2>
-<p>Satellite visualization module — coming soon</p>
-</div>
-
-<p class="subtitle">
-*Live satellite data is not connected yet.
+<div class="info">
+<h3>Satellite Monitoring</h3>
+<p id="status">
+Demo visualization active.
 </p>
+<p>
+Data type: Simulated demonstration
+</p>
+</div>
+
+<div class="info">
+<h3>Project Mission</h3>
+<p>
+Promoting sustainable space exploration,
+orbital awareness and responsible satellite operations.
+</p>
+</div>
+
 </main>
 
 <footer>
 ORBITAL COMMONS © 2026
-<br>Building a sustainable space future.
 </footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/globe.gl"></script>
+
+<script>
+
+const satellites = [
+ {name:"Satellite Alpha", id:"DEMO-001",
+ lat:30, lng:60, altitude:500},
+ {name:"Satellite Beta", id:"DEMO-002",
+ lat:-20, lng:120, altitude:700},
+ {name:"Satellite Gamma", id:"DEMO-003",
+ lat:45, lng:-80, altitude:600}
+];
+
+const globe = Globe()(document.getElementById('globe3d'))
+ .globeImageUrl(
+ 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg'
+ )
+ .backgroundColor('#07111f')
+ .pointsData(satellites)
+ .pointLat('lat')
+ .pointLng('lng')
+ .pointAltitude(0.08)
+ .pointColor(() => '#55c5ff')
+ .pointRadius(0.6)
+ .pointLabel('name');
+
+globe.controls().autoRotate = true;
+globe.controls().autoRotateSpeed = 0.4;
+
+let map;
+
+function init2D() {
+ if (map) return;
+
+ map = L.map('map2d').setView([20, 0], 2);
+
+ L.tileLayer(
+ 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+ {
+  attribution: '&copy; OpenStreetMap contributors'
+ }
+ ).addTo(map);
+
+ satellites.forEach(s => {
+  L.circleMarker([s.lat, s.lng], {
+   radius: 7,
+   color: '#55c5ff'
+  })
+  .addTo(map)
+  .bindPopup(s.name + ' | ' + s.id);
+ });
+}
+
+function showMap(type) {
+ const globeEl = document.getElementById('globe3d');
+ const mapEl = document.getElementById('map2d');
+
+ globeEl.style.display = type === '3d' ? 'block' : 'none';
+ mapEl.style.display = type === '2d' ? 'block' : 'none';
+
+ document.getElementById('btn3d')
+ .classList.toggle('active', type === '3d');
+
+ document.getElementById('btn2d')
+ .classList.toggle('active', type === '2d');
+
+ if (type === '2d') {
+  init2D();
+  setTimeout(() => map.invalidateSize(), 100);
+ }
+
+ if (type === '3d') {
+  setTimeout(() => globe.width(globeEl.clientWidth)
+  .height(globeEl.clientHeight), 100);
+ }
+}
+
+document.getElementById('search')
+.addEventListener('input', function() {
+ const q = this.value.toLowerCase();
+
+ const found = satellites.filter(s =>
+  s.name.toLowerCase().includes(q) ||
+  s.id.toLowerCase().includes(q)
+ );
+
+ document.getElementById('status').textContent =
+ found.length
+ ? 'Found: ' + found.map(s => s.name).join(', ')
+ : 'No matching demo satellite found.';
+});
+
+</script>
 
 </body>
 </html>
